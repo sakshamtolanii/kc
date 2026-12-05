@@ -1,3 +1,4 @@
+import os
 from datetime import datetime
 from http.client import FORBIDDEN
 from rest_framework.decorators import api_view, permission_classes
@@ -77,8 +78,7 @@ def addOrderItems(request):
                 subject=f'NEW ORDER {order._id} FROM {shipping.city} of Rs. {str(float(order.totalPrice) - 40)} (COD)',
                 html_content=f'<p><h4>New Order from {order.user.first_name}</h4></p><p>Order Amount is <strong>"Rs. {order.totalPrice}" </strong> and is placed on {order.createdAt}. </p><h2>Order number is "{order._id}".</h2><p><h1>Details are as follows: <p>Name: {order.user.first_name}</p> <p>Phone: {order.user}</p> <p>Address: {shipping.address},{shipping.city},{shipping.postalCode} </p></h1></p>')
             try:
-                sg = SendGridAPIClient(
-                    '***REMOVED***')
+                sg = SendGridAPIClient(os.environ.get('SENDGRID_API_KEY'))
                 response = sg.send(message)
                 print(response.status_code)
                 print(response.body)
@@ -119,8 +119,7 @@ def addOrderItems(request):
                 }
             }
             try:
-                sg = SendGridAPIClient(
-                    '***REMOVED***')
+                sg = SendGridAPIClient(os.environ.get('SENDGRID_API_KEY'))
                 response = sg.send(messageAgain)
                 code, body, headers = response.status_code, response.body, response.headers
                 print(f"Response code: {code}")
@@ -182,7 +181,7 @@ def razorpayOrder(request, pk):
     try:
         order = Order.objects.get(_id=pk)
         client = razorpay.Client(
-            auth=("rzp_test_K9JE1h3dsDs81n", "***REMOVED***"))
+            auth=(os.environ.get('RAZORPAY_KEY_ID'), os.environ.get('RAZORPAY_KEY_SECRET')))
         am = str((order.totalPrice)*100).split('.')[0] if order.paymentMethod == "Online" else str(
             ((order.totalPrice)*100)-4000).split('.')[0]
         DATA = {
@@ -209,9 +208,9 @@ def verifyPayment(request, pk):
     razorpayPaymentId = data['razorpayPaymentId']
     razorpayOrderId = data['razorpayOrderId']
     razorpaySignature = data['razorpaySignature']
-    secret = "***REMOVED***"
+    secret = os.environ.get('RAZORPAY_KEY_SECRET')
     client = razorpay.Client(
-        auth=("rzp_test_K9JE1h3dsDs81n", "***REMOVED***"))
+        auth=(os.environ.get('RAZORPAY_KEY_ID'), os.environ.get('RAZORPAY_KEY_SECRET')))
     params_dict = {
         'razorpay_order_id': orderCreationId,
         'razorpay_payment_id': razorpayPaymentId,
@@ -243,8 +242,7 @@ def updateOrderToPaid(request, pk):
                 subject=f'NEW ORDER {order._id} FROM {shipping.city} of Rs. {order.totalPrice} (PREPAID)',
                 html_content=f'<p><h4>New Order from {order.user.first_name}</h4></p><p>Order Amount is <strong>"Rs. {order.totalPrice}" </strong> and is placed on {str(order.paidAt).split(".")[0]}. </p><h2Order number is "{order._id}".</h2><p><h1>Details are as follows: <p>Name: {order.user.first_name}</p> <p>Phone: {order.user}</p> <p>Address: {shipping.address},{shipping.city},{shipping.postalCode} </p></h1></p>')
             try:
-                sg = SendGridAPIClient(
-                    '***REMOVED***')
+                sg = SendGridAPIClient(os.environ.get('SENDGRID_API_KEY'))
                 response = sg.send(message)
                 print(response.status_code)
                 print(response.body)
@@ -284,8 +282,7 @@ def updateOrderToPaid(request, pk):
                 }
             }
             try:
-                sg = SendGridAPIClient(
-                    '***REMOVED***')
+                sg = SendGridAPIClient(os.environ.get('SENDGRID_API_KEY'))
                 response = sg.send(messageAgain)
                 code, body, headers = response.status_code, response.body, response.headers
                 print(f"Response code: {code}")
@@ -303,8 +300,7 @@ def updateOrderToPaid(request, pk):
                 subject=f'NEW ORDER {order._id} FROM {shipping.city} of Rs. {order.totalPrice - 40} (COD) which is paid now',
                 html_content=f'<p><h4>New Order from {order.user.first_name}</h4></p><p>Order Amount is <strong>"Rs. {order.totalPrice}" </strong> and is placed on {order.createdAt}. </p><h2>Order number is "{order._id}".</h2><p><h1>Details are as follows: <p>Name: {order.user.first_name}</p> <p>Phone: {order.user}</p> <p>Address: {shipping.address},{shipping.city},{shipping.postalCode} </p></h1></p>')
             try:
-                sg = SendGridAPIClient(
-                    '***REMOVED***')
+                sg = SendGridAPIClient(os.environ.get('SENDGRID_API_KEY'))
                 response = sg.send(message)
                 print(response.status_code)
                 print(response.body)
@@ -344,8 +340,7 @@ def updateOrderToPaid(request, pk):
                 }
             }
             try:
-                sg = SendGridAPIClient(
-                    '***REMOVED***')
+                sg = SendGridAPIClient(os.environ.get('SENDGRID_API_KEY'))
                 response = sg.send(messageAgain)
                 code, body, headers = response.status_code, response.body, response.headers
                 print(f"Response code: {code}")
@@ -372,8 +367,7 @@ def updateOrderToCancelled(request, pk):
             subject=f'Order Cancelled',
             html_content=f'<p><p>Hi {order.user.first_name},</p><p>As per your request for cancellation, Order Number "{order._id}"  has been cancelled at "{order.cancelledAt}".<br></br><br></br>You\'ll be getting the refund back(If any) within 3 business days from the date of cancellation. </p><p>It would be great if you could tell us the reason of cancellation. Did you expect something different or was it missing something you needed? Your feedback really helps us improve would be great to hear from you. <br></br> We hope to see you shop again soon.</p><p>Warm Regards</p><p>Team Kamsin Collection</p> </p>')
         try:
-            sg = SendGridAPIClient(
-                '***REMOVED***')
+            sg = SendGridAPIClient(os.environ.get('SENDGRID_API_KEY'))
             response = sg.send(message)
             print(response.status_code)
             print(response.body)
@@ -386,8 +380,7 @@ def updateOrderToCancelled(request, pk):
             subject=f'ORDER CANCELLED with order number "{order._id}"',
             html_content=f'<p><h4>Order cancelled by {order.user.first_name}</h4></p><p>Order is cancelled on {order.cancelledAt}. </p><h2>Order number is "{order._id}".</h2><p><h1>Details are as follows: <p>Name: {order.user.first_name}</p> <p>Phone: {order.user}</p> <p>Address: {shipping.address},{shipping.city},{shipping.postalCode} </p></h1></p>')
         try:
-            sg = SendGridAPIClient(
-                '***REMOVED***')
+            sg = SendGridAPIClient(os.environ.get('SENDGRID_API_KEY'))
             response = sg.send(messageAgain)
             print(response.status_code)
             print(response.body)
@@ -412,8 +405,7 @@ def updateOrderToDelivered(request, pk):
             subject='ORDER DELIVERED SUCCESSFULLY!',
             html_content=f'<p style={{fontSize:"1.5rem"}}><p>Hi <strong>{order.user.first_name}</strong>,</p><p>We are happy to let you know that your product with order number <strong>"{order._id}"</strong> has been delivered successfully.</p><p>In case you haven\'t recieved your order, please let us know at the earliest. <br></br><br></br> <strong>We take pride in making sure each customer has an amazing shopping experience. We would very much appreciate it if you would please take a few minutes of your time to review the product on our website.</strong></p> <p>Best Regards!</p> </p>')
         try:
-            sg = SendGridAPIClient(
-                '***REMOVED***')
+            sg = SendGridAPIClient(os.environ.get('SENDGRID_API_KEY'))
             response = sg.send(message)
             print(response.status_code)
             print(response.body)

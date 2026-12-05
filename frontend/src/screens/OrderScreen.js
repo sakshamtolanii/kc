@@ -96,7 +96,7 @@ function OrderScreen({ match, history }) {
     // Getting the order details back
     const { amount, id: order_id, currency, notes } = result.data;
     const options = {
-      key: "rzp_live_Qsia4Pwuhalx1m", // Enter the Key ID generated from the Dashboard
+      key: process.env.REACT_APP_RAZORPAY_KEY_ID, // Enter the Key ID generated from the Dashboard
       amount: amount.toString(),
       currency: currency,
       name: "Kamsin Collection.",

@@ -1,3 +1,4 @@
+import os
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
@@ -76,8 +77,7 @@ def complaintCreate(request):
             subject=f'Complaint No:"{str(complaintData["_id"])}"',
             html_content=f'<h2>Full Name:  {complaintData["compName"]}<br></br>Phone Number:  {complaintData["phone"]} <br></br>Email: {complaintData["email"]} <br></br>Complaint: {complaintData["comments"]}</h2>')
         try:
-            sg = SendGridAPIClient(
-                '***REMOVED***')
+            sg = SendGridAPIClient(os.environ.get('SENDGRID_API_KEY'))
             response = sg.send(message)
             print(response.status_code)
             print(response.body)
